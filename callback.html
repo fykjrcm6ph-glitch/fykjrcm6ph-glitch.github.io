@@ -3,27 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>認証コード — チャットには貼らないでください</title>
+  <title>認可コード — チャットには貼らないでください</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 2.5rem auto; padding: 0 1.25rem; line-height: 1.55; color: #222; }
+    body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1.25rem 3rem; line-height: 1.55; color: #222; }
     .warn { background: #fff3cd; border: 1px solid #e6c36a; padding: 0.9rem 1rem; border-radius: 8px; }
-    pre, textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; background: #f7f7f7; white-space: pre-wrap; word-break: break-all; }
-    textarea { min-height: 5.5rem; }
-    button { margin: 0.4rem 0.5rem 1rem 0; padding: 0.45rem 0.8rem; }
-    .ok { color: #0a7a2f; }
-    .err { color: #a11; }
+    .code-box { margin: 1rem 0 0.5rem; }
+    textarea {
+      width: 100%; box-sizing: border-box;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 0.85rem; border: 2px solid #222; border-radius: 8px; background: #f7f7f7;
+      white-space: pre-wrap; word-break: break-all;
+    }
+    #code { min-height: 7rem; font-size: 1.15rem; }
+    #fullUrl { min-height: 4.5rem; font-size: 0.85rem; border-color: #ccc; }
+    button {
+      margin: 0.4rem 0.5rem 1rem 0; padding: 0.65rem 1.1rem;
+      font-size: 1rem; border-radius: 8px; border: 1px solid #222; background: #111; color: #fff;
+    }
+    button.secondary { background: #fff; color: #111; }
+    .ok { color: #0a7a2f; font-weight: 600; }
+    .err { color: #a11; font-weight: 600; }
+    h1 { font-size: 1.45rem; }
+    h2 { font-size: 1.15rem; margin-top: 1.6rem; }
+    details { margin-top: 0.5rem; }
   </style>
 </head>
 <body>
-  <h1>認証が完了しました</h1>
-  <p class="warn"><strong>このページのURLやコードは、チャットには貼らないでください。</strong>箱（Grok Botのコンピューター）の画面、または案内された入力欄にだけ貼ってください。</p>
+  <h1>認可コードをコピーしてください</h1>
+  <p class="warn"><strong>この認可コードやページのURLは、チャットには貼らないでください。</strong>案内された安全な入力欄にだけ貼ってください。</p>
   <p id="status">読み込み中…</p>
-  <h2>このページのURL</h2>
-  <textarea id="fullUrl" readonly></textarea>
-  <button type="button" id="copyUrl">URLをコピー</button>
-  <h2>code</h2>
-  <textarea id="code" readonly></textarea>
-  <button type="button" id="copyCode">codeをコピー</button>
+
+  <h2>認可コード（authorization code）</h2>
+  <div class="code-box">
+    <textarea id="code" readonly aria-label="認可コード"></textarea>
+  </div>
+  <button type="button" id="copyCode">認可コードをコピー</button>
+
+  <details>
+    <summary>このページのURL全体（通常は不要）</summary>
+    <textarea id="fullUrl" readonly aria-label="このページのURL"></textarea>
+    <button type="button" class="secondary" id="copyUrl">URLをコピー</button>
+  </details>
+
   <script>
     (function () {
       var url = window.location.href;
@@ -39,26 +60,30 @@
         status.textContent = "認可がキャンセルまたは失敗しました: " + err + (desc ? " (" + desc + ")" : "");
       } else if (code) {
         status.className = "ok";
-        status.textContent = "コードを取得しました。チャットには貼らず、箱の画面にだけ貼ってください。";
+        status.textContent = "認可コードを取得しました。下のボタンでコピーし、チャットではなく案内された入力欄に貼ってください。";
+        var codeEl = document.getElementById("code");
+        codeEl.focus();
+        codeEl.select();
       } else {
         status.className = "err";
-        status.textContent = "URLに code がありません。Teslaの認可画面から戻ってきたときに、ここにコードが表示されます。";
+        status.textContent = "URLに認可コードがありません。Teslaの許可画面から戻ってきたときに、ここにコードが表示されます。";
       }
-      function copyFrom(id, btn) {
+      function copyFrom(id, btn, okLabel) {
         return function () {
           var el = document.getElementById(id);
+          el.focus();
           el.select();
           el.setSelectionRange(0, el.value.length);
           navigator.clipboard.writeText(el.value).then(function () {
-            btn.textContent = "コピーしました";
+            btn.textContent = okLabel;
           }).catch(function () {
             document.execCommand("copy");
-            btn.textContent = "コピーしました";
+            btn.textContent = okLabel;
           });
         };
       }
-      document.getElementById("copyUrl").addEventListener("click", copyFrom("fullUrl", document.getElementById("copyUrl")));
-      document.getElementById("copyCode").addEventListener("click", copyFrom("code", document.getElementById("copyCode")));
+      document.getElementById("copyCode").addEventListener("click", copyFrom("code", document.getElementById("copyCode"), "コピーしました"));
+      document.getElementById("copyUrl").addEventListener("click", copyFrom("fullUrl", document.getElementById("copyUrl"), "コピーしました"));
     })();
   </script>
 </body>
