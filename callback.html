@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>認証コード — チャットには貼らないでください</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 44rem; margin: 2.5rem auto; padding: 0 1.25rem; line-height: 1.55; color: #222; }
+    .warn { background: #fff3cd; border: 1px solid #e6c36a; padding: 0.9rem 1rem; border-radius: 8px; }
+    pre, textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem; padding: 0.75rem; border: 1px solid #ccc; border-radius: 6px; background: #f7f7f7; white-space: pre-wrap; word-break: break-all; }
+    textarea { min-height: 5.5rem; }
+    button { margin: 0.4rem 0.5rem 1rem 0; padding: 0.45rem 0.8rem; }
+    .ok { color: #0a7a2f; }
+    .err { color: #a11; }
+  </style>
+</head>
+<body>
+  <h1>認証が完了しました</h1>
+  <p class="warn"><strong>このページのURLやコードは、チャットには貼らないでください。</strong>箱（Grok Botのコンピューター）の画面、または案内された入力欄にだけ貼ってください。</p>
+  <p id="status">読み込み中…</p>
+  <h2>このページのURL</h2>
+  <textarea id="fullUrl" readonly></textarea>
+  <button type="button" id="copyUrl">URLをコピー</button>
+  <h2>code</h2>
+  <textarea id="code" readonly></textarea>
+  <button type="button" id="copyCode">codeをコピー</button>
+  <script>
+    (function () {
+      var url = window.location.href;
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get("code") || "";
+      var err = params.get("error") || "";
+      var desc = params.get("error_description") || "";
+      document.getElementById("fullUrl").value = url;
+      document.getElementById("code").value = code;
+      var status = document.getElementById("status");
+      if (err) {
+        status.className = "err";
+        status.textContent = "認可がキャンセルまたは失敗しました: " + err + (desc ? " (" + desc + ")" : "");
+      } else if (code) {
+        status.className = "ok";
+        status.textContent = "コードを取得しました。チャットには貼らず、箱の画面にだけ貼ってください。";
+      } else {
+        status.className = "err";
+        status.textContent = "URLに code がありません。Teslaの認可画面から戻ってきたときに、ここにコードが表示されます。";
+      }
+      function copyFrom(id, btn) {
+        return function () {
+          var el = document.getElementById(id);
+          el.select();
+          el.setSelectionRange(0, el.value.length);
+          navigator.clipboard.writeText(el.value).then(function () {
+            btn.textContent = "コピーしました";
+          }).catch(function () {
+            document.execCommand("copy");
+            btn.textContent = "コピーしました";
+          });
+        };
+      }
+      document.getElementById("copyUrl").addEventListener("click", copyFrom("fullUrl", document.getElementById("copyUrl")));
+      document.getElementById("copyCode").addEventListener("click", copyFrom("code", document.getElementById("copyCode")));
+    })();
+  </script>
+</body>
+</html>
